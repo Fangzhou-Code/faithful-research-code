@@ -2,49 +2,25 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-A Codex Skill for research-code generation, paper reproduction, experimental implementation, ablation studies, and reviewer-facing artifact releases.
+A Codex skill for writing readable research scripts, checking scientific assumptions and reproducing published results. [SKILL.md](faithful-research-code/SKILL.md) defines the defaults.
 
-It treats research code as an executable scientific claim. Code must do more than run: every implementation choice, experiment command, raw artifact, and reported conclusion should be traceable to a paper, equation, protocol, reference implementation, or explicit user decision. Unauthorized silent semantic fallbacks are forbidden.
+## Everyday research
 
-## Why This Skill Exists
+```text
+$faithful-research-code Read the two Excel sheets, merge on firm and year,
+and compute the annual means. Keep the intermediate tables easy to inspect.
+```
 
-Codex is a general-purpose coding agent whose default behavior is often closer to that of a software engineer than a researcher. When inputs are missing, execution fails, or environments differ, it may favor availability and continued execution by adding defaults, compatibility branches, retries, fallback backends, data filtering, or graceful degradation.
+- **Write in research order.** For data analysis, use a linear script like a Stata do-file. Keep meaningful intermediate variables and mark major steps with short Chinese comments unless another language is requested. Put simple calls such as `read_excel`, `merge` and `rename` on one line when readable. Skip automatic wrapping at 79 or 88 characters.
+- **Keep the change local.** Inline one-off operations. Use functions for real reuse or complex algorithms, loops for repeated trials, and modules where a model or pipeline needs them. Respect the existing project structure.
+- **Fail fast.** Let clear errors propagate. Disable implicit retries for scientific requests. Do not silently drop samples, change the device, switch models or invent defaults. Keep authentication, access controls, data protection and resource limits intact.
+- **Check what can silently go wrong.** A merge can run successfully while duplicating observations. Check key uniqueness when the study requires it. Preserve split isolation, formulas and aggregation denominators. Ask about a missing scientific decision only when it affects the work.
 
-That engineering mindset is useful in production systems, but it can be scientifically invalid. The primary goal of research code is not to “keep running”; it is to **execute the declared method faithfully**. A seemingly reasonable fallback can alter the study population, data distribution, algorithmic path, training state, evaluation protocol, or statistical denominator. The program may still finish successfully while no longer representing the method described in the paper.
+## Running an experiment
 
-`faithful-research-code` shifts Codex from “engineering availability first” to “method fidelity and evidence traceability first” for research tasks:
+When execution is authorized, run a short, inexpensive experiment directly. For a costly or long run, prefer one end-to-end trial with a small representative subset of real data when feasible. Keep trial outputs separate and proceed with the full protocol after a successful trial.
 
-- expose unknowns instead of silently resolving them;
-- require authorization for semantic changes;
-- show the complete technical workflow and artifact flow;
-- implement only the minimum functionality required by the research method;
-- preserve genuine security controls for authentication, permissions, paths, resources, and destructive actions.
-
-## Background
-
-General-purpose code generators often optimize for production reliability, compatibility, and uninterrupted execution. They may automatically:
-
-- switch to a substitute implementation when a dependency is missing;
-- skip samples after parsing errors;
-- reduce batch size or change precision after an out-of-memory failure;
-- clip, impute, or filter exceptional values;
-- load incompatible checkpoints with relaxed matching;
-- exclude failed runs from the statistical denominator;
-- replace an unavailable official evaluator with a proxy metric.
-
-These mechanisms may be reasonable in engineering systems, but in research code they can change the data distribution, algorithmic path, training state, evaluation protocol, or scientific conclusion.
-
-## Goals
-
-`faithful-research-code` requires Codex to:
-
-1. generate minimal and direct research code that follows the declared sources;
-2. expose conflicts among papers, supplements, reference code, protocols, and user requirements;
-3. use a zero semantic-change budget by default;
-4. document the complete technical workflow, module principles, inputs, outputs, and artifact handoffs;
-5. separate main experiments, ablations, adaptations, and exact reproductions;
-6. trace paper claims to commands, frozen configurations, raw results, aggregation, and figures;
-7. retain real security boundaries such as authentication, authorization, resource limits, and destructive-action confirmation.
+Use actual output and relevant existing checks. Skip speculative edge cases, mock datasets, injected faults and broad test suites unless requested or required by the protocol. On failure, diagnose the observed problem and verify the affected path. Stop when the task and relevant checks are complete. Report what ran and any limits on the conclusion.
 
 ## Supported Research Modes
 
@@ -56,64 +32,21 @@ These mechanisms may be reasonable in engineering systems, but in research code 
 
 Ordinary web development, production-service refactoring, authentication security, and documentation-only edits should not trigger this Skill.
 
-## Dashboard Example
-
-This screenshot comes from the bundled HTML viewer using **simulated events and Token counts**. No external model was called. It shows the interface, not research results.
-
-The English preview uses `serve <run-dir> --lang en`. Choose `--lang zh-CN` for the Chinese interface. Titles, node descriptions and evidence remain in the language provided by your project; the viewer does not rewrite research records.
-
-![Research workflow and Token dashboard with two concurrent branches and reported, estimated, and unknown usage](faithful-research-code/assets/dashboard-example.en.jpg)
-
-- **Top panel:** active stages, reported versus estimated input/output Tokens, and per-request status. Missing usage remains unknown.
-- **Workflow:** loading is complete; the main and ablation branches are both running; the evaluation stage waits for both. Nodes show requirement IDs from the project's `idea.md` and offer expandable descriptions in the live viewer.
-- **Updates:** the local HTML viewer updates at stage transitions or explicit batch/round boundaries; failures and observation changes also trigger updates. The image in this README is a static preview. Follow [Compact Output and Live Workflow](#compact-output-and-live-workflow) to open the local viewer for your own project.
-
 ## Core Workflow
 
-The existing HTML viewer combines workflow progress with reported/estimated Token usage and request details. Research programs must explicitly record actual call observations; missing or uninstrumented usage is unknown, and Codex conversation usage is not inferred. See the [usage integration contract](faithful-research-code/references/usage-dashboard.md).
+The task determines how much evidence to collect. A local edit or equation implementation does not require a new specification, a workflow diagram, a README rewrite or a monitoring service.
 
-Implementation starts with project-root `idea.md`: the research question, concrete datasets/splits, ordered algorithm steps, main/baseline/ablation experiments, and acceptance conditions. The agent actively asks about consequential ambiguity and pauses dependent work; it does not invent defaults or silently exclude requirements. Each requirement maps to workflow nodes, code, and checks. Scientific changes preserve their authorization and earlier run specifications. See the [idea template](faithful-research-code/assets/research-idea-template.md) and [review protocol](faithful-research-code/references/idea-and-review.md).
+- For a complex new study that needs a durable record, reuse the existing specification or the [idea template](faithful-research-code/assets/research-idea-template.md). Preserve source decisions and link them to relevant code and checks.
+- For a review, inspect the requested scope without editing unless authorized. Self-check by default. Independent agent review and re-review require an explicit request. See the [review guide](faithful-research-code/references/idea-and-review.md).
+- For paper reproduction, formal comparisons, strict audits or release, use the applicable parts of the [research contract](faithful-research-code/references/code-generation-contract.md). Choose only the evidence needed for the claim.
 
-The graph below is an overview. Actual project graphs name the real data and algorithm steps. The local live viewer shows requirement IDs and expandable descriptions, with concurrent branches and dependency joins. Colors report execution state, not scientific fidelity. Before handoff, a fresh independent agent reads the specification, original sources/decisions, and code to check drift, missing behavior, and unnecessary functionality; fixes receive a recheck. If that capability is unavailable, the review gap is explicitly reported.
+### 1. Method and protocol
 
-```mermaid
-flowchart LR
-    A["Paper, equations, protocol, user decisions"] --> B["idea.md, questions and research contract"]
-    B --> C["Complete method workflow and scientific invariants"]
-    C --> D["Minimal sufficient implementation"]
-    D --> E["Main experiment, ablations, and statistical protocol"]
-    E --> F["Raw outputs and aggregation/plotting"]
-    F --> G["Claims and reviewer-facing artifact evidence"]
-    D --> H["Semantic fallback audit"]
-    H --> R["Fresh independent idea-to-code review"]
-    R --> G
-```
+Resolve differences between the paper, supplement, reference implementation and user decisions before changing the affected method. Keep independent work moving.
 
-### 1. Research Contract
+### 2. Workflow evidence
 
-Every consequential choice is classified as:
-
-- `METHOD_DEFINED`: explicitly defined by the method or source;
-- `PROTOCOL_DEFINED`: defined by the dataset, benchmark, or evaluator;
-- `USER_DEFINED`: explicitly authorized by the user;
-- `UNKNOWN`: unresolved by the available evidence.
-
-An `UNKNOWN` requires an active clarification question and blocks dependent implementation. Parameterization or exclusion requires an explicit developer decision.
-
-### 2. Complete Code Workflow
-
-For every stage or round, the Skill requires documentation of:
-
-- invocation and execution conditions;
-- inputs and their provenance;
-- technical principle and governing source rule;
-- implementation location;
-- output artifacts;
-- downstream use;
-- failure behavior;
-- actual validation method.
-
-For prompts, retrieval, positive and negative examples, memory, training records, rewards, and evaluators, it also records selection rules, insertion locations, parsing, and causal use.
+For formal reproduction, map important inputs, transformations and selection rules to the actual code, outputs and checks. Explain relevant deviations. A diagram is optional.
 
 ### 3. Claim-to-Result Traceability
 
@@ -135,7 +68,7 @@ Reported values must not be manually copied into tables or figures.
 
 ### 4. Tuning, Statistics, and Baseline Fairness
 
-For result-producing experiments, declare in advance:
+For formal comparisons, specify the applicable choices before evaluation.
 
 - hyperparameter search space, method, and budget;
 - validation/test access boundaries;
@@ -180,7 +113,7 @@ Install the faithful-research-code skill from
 https://github.com/Fangzhou-Code/faithful-research-code/tree/main/faithful-research-code
 ```
 
-Codex should install the repository subdirectory into `~/.codex/skills/faithful-research-code`. The Skill becomes available on the next turn.
+The installable directory is `faithful-research-code/`. The default local destination is `~/.codex/skills/faithful-research-code`. A copy installed on another host needs a separate update. Connecting remotely to the same host uses that host's installation.
 
 ### 2. Use the Built-In Skill Installer
 
@@ -231,27 +164,13 @@ clipping, checkpoint fallback, backend switching, and denominator changes.
 Do not edit unless requested.
 ```
 
-## Generated Research README Requirements
+## Project documentation
 
-For implementation tasks, the Skill generates or updates the research project's own `README.md` with:
-
-- background;
-- gap and challenges;
-- methodological contributions;
-- supported scope and limitations;
-- main experiments;
-- ablation experiments;
-- concise explanations of each parameter and its scientific effect;
-- complete code workflow and technical principles;
-- paper-result reproduction mapping;
-- tuning and statistical protocol;
-- artifact release and verification status.
-
-All content must come from the actual code and available sources. Commands, results, contributions, licenses, and ethics approvals must never be invented.
+Update the project's README when usage changes, the user requests it or the task calls for formal delivery. For a small change, edit only the affected instructions. The [research README template](faithful-research-code/assets/research-readme-template.md) covers full releases, including separate main and ablation commands, parameter roles, result provenance and verification status. Keep claims grounded in actual code and evidence.
 
 ## Python Semantic Fallback Auditor
 
-Operational failures are strictly fail-fast: disable implicit SDK/HTTP retries, stop without substitution or sample skipping, and preserve failed-run evidence. Only steps predeclared in the scientific method remain valid; logging, tests, and suppression comments do not authorize recovery. Default to serial execution and verify ordering, random streams, and failure propagation for protocol-defined concurrency.
+Run this optional check for a targeted semantic audit or relevant reproduction and release work. Routine Python edits do not trigger a scan. Check the impact of each finding before changing code. Use `--min-severity low` for an exhaustive review.
 
 Rules cover implicit SDK retries (RF504), retry configuration (RF505), concurrency (RF601), exceptions returned as values (RF602), quantile methods (RF701), and thread initialization order (RF702). Retry rule RF501 is high severity. Import aliases and local bindings are tracked by scope, so function-local imports and parameters do not overwrite outer bindings. Function-body imports are not treated as already executed module imports; unresolved execution order requires review. This is not cross-module data-flow analysis. Missing inputs and empty scans return an error.
 
@@ -262,7 +181,7 @@ The repository includes a supplementary Python auditor:
 ```bash
 python faithful-research-code/scripts/audit_semantic_fallbacks.py \
   path/to/changed_code \
-  --min-severity low --fail-on medium
+  --min-severity medium --fail-on medium
 ```
 
 Generate a JSON audit trail:
@@ -280,13 +199,19 @@ Source-authorized operations may use a reasoned suppression marker:
 value = value.clip(-1, 1)
 ```
 
-Suppressed findings remain in the JSON audit trail. This is a Python AST heuristic, not a proof of research fidelity. YAML, Shell, Slurm, notebooks, aggregation, and plotting paths still require manual review.
+Suppressed findings remain in the JSON report. Inspect any relevant configuration or non-Python stages separately when they can change a result.
 
 ## Compact Output and Live Workflow
 
-The Skill incorporates compatible minimality ideas from [Ponytail](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md) without requiring another plugin or persistent hooks. Scientific fidelity and evidence take priority over line counts. Write code and complete evidence to files; keep chat to the workflow, changes, validation, and links. No unmeasured token-saving percentage is promised.
+The guidance on reusing existing code draws on [Ponytail](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md). No extra plugin is required.
 
-Show complete generation and scientific execution dependency graphs separately before coding. Independent nodes appear side by side and can run simultaneously; joins wait for all required dependencies. States include pending, running, succeeded, failed, blocked, confirmed cancellation, conditional skip, and unknown. Failure rejects new starts but retains truthful in-flight outcomes. A stopped track cannot commit reportable scientific results. Completed generation never implies an executed experiment.
+Use terminal output by default. Draw a diagram on request or when it clarifies a complex method. Start the viewer only for requested monitoring. For LLM usage, [connect actual request observations](faithful-research-code/references/usage-dashboard.md). Unobserved usage remains unknown.
+
+### Dashboard Example
+
+The optional viewer below uses simulated events and token counts. It shows main and ablation branches running concurrently. No model was called. Choose `--lang en` or `--lang zh-CN` for the interface.
+
+![Optional workflow and token dashboard using simulated data](faithful-research-code/assets/dashboard-example.en.jpg)
 
 Requires Python 3.11+. Adapt the [example plan](faithful-research-code/assets/progress-plan.example.json) to the actual project, then run:
 
@@ -338,7 +263,7 @@ The repository-level README files and optional validation record are not part of
 
 ## Validation
 
-See [runtime verification](faithful-research-code/references/runtime-verification.md) for the minimal evidence gate: dynamic behavior needs executed checks; missing checks block the corresponding verification claim rather than becoming a clean static-audit result.
+The following tools support development of the skill and specialized [runtime verification](faithful-research-code/references/runtime-verification.md). They are optional for everyday experiments.
 
 - `scripts/run_research_workflow.py` optionally supervises an explicit local command DAG, including direct-child failure, timeout, cancellation, heartbeat, retained logs, and a completion manifest. Reuse an existing suitable scheduler instead of adding a second one.
 - `scripts/evaluate_behavior.py` runs the same scientific behavior checks against separately generated candidates, retaining PASS/FAIL/TIMEOUT, code hashes, and logs. PASS requires all eight checks' completion evidence as well as exit code zero, including a correct published result; early exit and skipped checks fail. The frozen prompt/reference under `assets/behavior-eval/` tests the harness and supports repeatable comparisons; a reference rerun is not new cross-model evidence.
@@ -362,7 +287,7 @@ python3 -m unittest discover \
   -p 'test_*.py'
 ```
 
-The latest local validation on 2026-09-20 passed **81 repository tests**. Coverage includes contract routing, trigger-fixture integrity, scoped aliases and parameter shadowing, quantile arguments, retry/concurrency rules, stale-bytecode regressions, source-hash consistency, progress transitions, and failure evidence. Incremental monitoring tests compare totals with complete reconstruction for 10,000 simulated requests and check partial records, replaced/truncated logs, and uncertain writes. Browser checks verified that per-request logging does not redraw the panel until a stage/progress boundary. Details are recorded in [VALIDATION.zh-CN.md](VALIDATION.zh-CN.md).
+The [validation record from 2026-09-20](VALIDATION.zh-CN.md) documents an earlier test run and simulated dashboard checks.
 
 Trigger-fixture checks do not measure actual model activation accuracy or research-generation behavior; simulated usage and local tests do not establish live-service or paper-reproduction results.
 

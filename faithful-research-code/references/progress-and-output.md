@@ -1,21 +1,21 @@
 # Compact output and observable progress
 
-## Output policy
+## Scope
 
-Keep scientific fidelity first, auditability second, and token economy third. Reuse existing code only after checking semantic equivalence. Avoid speculative wrappers, repeated explanations, whole-file echoes, and verbose success logs. Do not minify scientific code or omit required work, provenance, failing cases, or uncertainty to save tokens. Put complete tables, commands, raw logs, and evidence in files; link them from a short response. No fixed token reduction is promised without measurement.
+Use terminal output or existing indicators by default. A complex method may benefit from a short diagram. The live viewer, event journal and usage instrumentation require an explicit monitoring request. A request for a diagram alone never starts a server.
 
-This policy references [Ponytail's minimality approach](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md), reviewed 2026-09-20. It is independently written and requires no Ponytail plugin, hooks, network access, or persistent activation. Ponytail's general-purpose shortest-solution and intensity settings must not override the scientific route. If users separately enable it, apply only compatible simplifications.
+## Optional diagrams
 
-## Before generating code
+Choose only the view needed to explain the request. Use two tracks only when both are useful.
 
-Show a complete Mermaid plan with two separate tracks:
+1. **Generation** shows the requested implementation steps and relevant checks. Omit unrequested review, documentation, auditing and monitoring.
+2. **Execution** shows the actual scientific operations and dependencies.
 
-1. **Generation**: source/idea.md and clarification → actual functions in implementation order → negative/formula/API checks → fallback audit → README → fresh independent-agent review and any fixes/recheck → report.
-2. **Execution**: actual scientific data/state flow, including initialization, transformations, training/inference, evaluation, aggregation, and artifact commitment as applicable.
+Use concrete operation names and show meaningful dependencies. Keep diagrams short and avoid repeating an unchanged plan.
 
-Use stable node IDs. Include branch conditions and loop/round boundaries in labels and the linked workflow contract. Never replace actual function names with a generic “implement everything” node. Independent stages may run simultaneously once their dependencies succeed. On failure/blockage/cancellation/lost observation, the tracker rejects NEW starts on that track, while accepting truthful terminal events from already running workers. The track remains stopped even if in-flight work later succeeds. A changed plan or restarted experiment gets a new run directory; keep previous evidence.
+## Requested tracking only
 
-Use [idea-and-review.md](idea-and-review.md) for node specificity: each scientific node names the actual dataset/split or algorithm substep, carries `idea_refs` (an array of requirement IDs) and a `description` (plain-text inputs, rule/source, outputs, code symbol, and check). The viewer shows IDs and expandable descriptions; chat snapshots link `idea.md`. These optional tracker fields are required by the skill for new scientific plans, not by the general observer API for older or operational plans. They are declarations, not automatic semantic validation. Keep blocked clarification questions visible before dispatch; do not emit a runtime stop merely to annotate a future stage.
+The remaining instructions apply only when using the bundled monitor. Include idea_refs only if a specification already provides them. Keep descriptions concise. Never put secrets in viewer metadata. Do not create a specification just to use the viewer.
 
 The tracker accepts a topologically ordered DAG per track and displays siblings side by side with fan-out/join edges. Scientific loops are one stage with its stopping rule in the label, or explicitly expanded predeclared rounds; it does not execute or schedule the method. A conditional node must declare `condition` in the frozen plan before it may emit `skipped` with a reason. A join accepts that skipped input only if it explicitly lists that dependency under `optional_dependencies`; otherwise the join is blocked. Never mark an unexecuted branch successful. Use finer nodes only when actual events can support them.
 
@@ -32,7 +32,7 @@ Choose interface language with `serve <new-run-dir> --lang en` or `--lang zh-CN`
 
 Open the printed loopback URL for the user, using the host's browser-panel tool when available. Run the viewer as a background process using the host's normal facilities (hidden window on Windows). It checks the local read-only status endpoint once per second, showing all nodes and dependency arrows from the outset. The graph and Token panel refresh at stage transitions or explicit batch/round progress events; request failures and supervisor observation changes also trigger an update. Successful per-request usage remains logged and is displayed at the next boundary. The persistent viewer reads newly appended events rather than replaying the full history on every poll. It does not call research APIs or launch work. Polling checks the monitor connection, not experiment retry. Only this run's plan/events are served; no directory browsing, external CDN, telemetry, or remote binding.
 
-The same page includes a Token/request panel and current workflow stages. For LLM work, follow [usage-dashboard.md](usage-dashboard.md) to record actual request observations; uninstrumented runs explicitly show no usage connection, not zero consumption. The collector serializes usage and stage events together. Reported usage, estimates and unknown fields remain separate.
+For explicitly requested LLM usage monitoring, follow [usage-dashboard.md](usage-dashboard.md). Distinguish reported, estimated and unknown usage. A progress-only request needs no token instrumentation.
 
 At real generation boundaries:
 
@@ -96,4 +96,4 @@ These are integration examples, not provided result-writing functions. A track's
 
 The journal is append-only through the API, fsynced, single-writer, and rejects invalid transitions, dependency bypass, and reusing completed/failed nodes. Multiple producers are supported through the collector; competing direct writers fail. It is not tamper-proof. An interrupted write, stale lease, or uncertain acknowledgement requires inspection and a new run, not automatic truncation, replay, or repair. The viewer may briefly show unavailable state during a partial write; it never invents success. In event-only mode, a hard kill can leave a node running as its last known state until an external supervisor reports `unknown`. With the optional runner, stale heartbeat detection displays unknown automatically without fabricating a scientific failure. Connected browser polling alone never proves science is alive. No duration estimates or fabricated percentages.
 
-Chat Mermaid is a snapshot and cannot update an earlier message in place. Without a usable viewer, explicitly use snapshot mode and emit the current node/status at stage boundaries, on failures, and in brief updates during long stages; do not claim continuous runtime monitoring. Stop the viewer after the task unless the user still needs it. Keep the journal and render a final Mermaid snapshot for durable review.
+A chat snapshot cannot establish live monitoring. If the requested viewer is unavailable, state the limitation. Stop a task-specific viewer when no longer needed. Only provide a final diagram when useful or requested.

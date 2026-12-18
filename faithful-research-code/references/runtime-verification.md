@@ -1,16 +1,20 @@
 # Minimal runtime verification
 
-## Close a verification gap with evidence, not another heuristic
+## Choose the smallest check that resolves the question
 
-Static analysis cannot prove arbitrary dynamic SDK or cross-module behavior. For each claim-relevant dynamic surface, name a concrete runtime check in the source-to-code table. For an HTTP/LLM pipeline that includes the actual client/transport, this means injected 429, 500, connection/timeout and malformed-response cases asserting exactly one outbound attempt, propagated failure, no next sample, and no reportable result. A test of a mock function alone is not evidence about a real SDK.
+For ordinary runs follow [minimal testing](../SKILL.md#minimal-testing-before-execution). Confirm retry settings from the actual client configuration when relevant and propagate real errors. Skip separate simulated requests, fault servers, supervisors, run manifests and SDK pins by default. Use the auditor only for the scopes defined in the skill.
 
-Snapshot the resolved settings and pinned client identity used by these checks; retain the commands, logs and versions. If the client is unavailable or a required check is not implemented, mark it `UNVERIFIED` and block the corresponding runtime-verification/reproduction claim. Do not mark the software implementation itself impossible: deliver it with a restricted static-only claim when that is what the task permits.
+For an explicit client reliability test or an actual claim about transport behavior, verify the relevant cases with a local failing transport. Choose among 429, 500, timeout, connection failure and malformed response. Check one attempt, propagated error, no subsequent sample and no reportable output. A mocked function cannot prove SDK behavior.
 
-Use `required_checks` in the command plan to enforce that every declared check really executes and exits successfully before a run gets a completion manifest. The runner cannot know whether a test is meaningful: review its assertions against the source contract. Never list `print('passed')`, a mocked-away client, or a swallowed failure as a verification command. Keep the static scan and runtime claim distinct.
+For this targeted verification record effective settings, client version and observed attempts without secrets. If unavailable, identify the unverified claim without blocking independent work.
+
+## Optional semantic audit
+
+Run `python <skill-dir>/scripts/audit_semantic_fallbacks.py <relevant-path> --min-severity medium --fail-on medium` for a targeted audit when appropriate. Include low severity only for an exhaustive review. Treat matches as leads requiring evidence. Check relevant non-Python configuration when it affects the result. Do not change correct code merely to silence the scanner.
 
 ## Optional local command runner
 
-Use the small standard-library runner when a project lacks its own suitable supervisor. Reuse an existing scientifically compatible runner instead of adding a second scheduler. The viewer alone still performs no scheduling or process cancellation.
+Only use the runner for requested local supervision or a concrete verification need without an existing suitable tool. If selected, declare required_checks so completion reflects the intended checks. Never present a placeholder command or static scan as runtime evidence.
 
 ```bash
 python <skill-dir>/scripts/run_research_workflow.py <execution-plan.json> <fresh-run-dir> --cwd <project-dir>

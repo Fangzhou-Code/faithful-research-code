@@ -1,8 +1,8 @@
 # Research code-generation contract
 
-Use this reference to translate scientific specifications into executable code without changing their meaning.
+Use only the sections needed for an explicit reproduction, formal comparison, strict audit, release, or a specific scientific question. The everyday defaults in [SKILL.md](../SKILL.md) still govern scope. Tables are formats for requested evidence. Skip irrelevant sections and reuse existing records. An audit stays read-only unless edits were requested.
 
-Record this project's scientific contract in project-root `idea.md` before implementation. Follow [idea-and-review.md](idea-and-review.md) for active clarification, stable requirement IDs, concrete workflow nodes, authorized changes, and fresh independent-agent review. Keep original sources/developer decisions authoritative; README and graphs reference the same specification rather than creating competing requirements.
+Keep original sources and user decisions authoritative. Use [idea-and-review.md](idea-and-review.md) only for a needed study specification or explicitly requested independent review. Neither is a prerequisite for applying this reference.
 
 ## Contents
 
@@ -32,7 +32,7 @@ Record this project's scientific contract in project-root `idea.md` before imple
 | `ABLATION` | Baseline is held fixed except for the named factor | Exactly the declared intervention | Ablation implementation |
 | `AUDIT` | Existing behavior is compared with the contract | No edits unless separately requested | Static or executed audit |
 
-State the task mode before coding. A working program is not automatically a reproduction, and matching one reported number is not proof of method fidelity.
+Use the mode to bound the claim. State it only when useful. A working program or a single matching result cannot establish full reproduction.
 
 ## Evidence inventory and conflicts
 
@@ -51,7 +51,7 @@ Use a conflict ledger:
 | Conflict ID | Component | Source A | Source B | Observable difference | Claim impact | Resolution |
 |---|---|---|---|---|---|---|
 
-Resolve a conflict only through an explicit task definition, source clarification, or user decision. Actively ask about consequential unresolved choices, record the question in `idea.md`, and `BLOCK` dependent work until answered. `PARAMETERIZE` and `EXCLUDE` require explicit developer authorization; neither is a substitute for clarification. Already resolved independent work may continue.
+Ask about a consequential conflict unresolved by the task or sources. Pause affected work only. Do not silently choose a precedence, exclude an alternative or turn it into a parameter. Record material decisions in the applicable study record, if any.
 
 Classify choices as `METHOD_DEFINED`, `PROTOCOL_DEFINED`, `USER_DEFINED`, or `UNKNOWN`. Do not call a customary choice method-defined without evidence.
 
@@ -59,7 +59,7 @@ Classify choices as `METHOD_DEFINED`, `PROTOCOL_DEFINED`, `USER_DEFINED`, or `UN
 
 ### Equations and numerical operations
 
-For every equation, record:
+For formal equation tracing, record only the relevant items below. For a local change verify the affected operation directly.
 
 - the code symbol for every mathematical symbol;
 - shape, dtype, device, valid domain, and units where applicable;
@@ -74,7 +74,7 @@ Do not replace an inconvenient equation with a conventional approximation. Treat
 
 ### Algorithms and state
 
-Map pseudocode to executable order. Record:
+Map pseudocode to executable order. For a formal trace record applicable details below.
 
 - loop unit, initial state, and termination condition;
 - state read before and written after each step;
@@ -108,7 +108,7 @@ Prevent held-out, evaluator-only, future, or answer information from entering ea
 
 ## End-to-end workflow and module map
 
-Describe the method twice: first as the source-defined plan, then as the workflow the completed code actually implements. Reconcile them before making a fidelity claim.
+For a requested workflow or formal reproduction, compare the intended method with the actual execution path. Show the reconciled workflow once and note meaningful deviations. A local edit needs only the affected path checked.
 
 ### Workflow hierarchy
 
@@ -170,7 +170,7 @@ Perform a final minimality audit:
 
 ## Claim-to-result provenance
 
-Treat each reportable result as a derivation, not a copied number. Maintain a manifest:
+For formal result claims use the existing results record or maintain a manifest covering these relevant fields.
 
 | Claim ID | Paper table/figure/text | Method/baseline | Exact command | Frozen config | Input versions/hashes | Seeds/runs | Raw artifacts | Aggregation/plot code | Expected result/tolerance | Execution status |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -235,7 +235,7 @@ Match claim-relevant conditions where the comparison is described as controlled.
 
 ## Semantic-delta ledger
 
-Assume no semantic changes are allowed until authorized. Record every authorized difference from the selected source baseline:
+Keep scientific changes limited to authorized differences. Use this ledger for formal comparisons or when traceability is requested.
 
 | Delta ID | Original behavior | New behavior | Authorization | Causal link | Expected effect | Isolation test | Claim restriction |
 |---|---|---|---|---|---|---|---|
@@ -266,14 +266,14 @@ If yes, prohibit operational recovery: fail immediately, preserve evidence, and 
 - old schema/configuration → run a compatibility algorithm with different semantics;
 - unavailable accelerator → change precision, batch semantics, or algorithm to continue.
 
-Prefer an error that names the violated invariant, expected and observed values, affected scientific component, and required recovery.
+Let an informative native exception propagate. Add context only if diagnosis would otherwise be unclear. Check silent failures at the boundary where they can be detected.
 
 ## Safety and operational boundaries
 
-Retain controls that reject or contain failure without manufacturing scientific output or destroying evidence:
+Preserve existing safeguards. Select additional measures only when the actual risk, evidence requirements or requested deliverable calls for them. Do not build a failure management layer for a routine script.
 
 - authentication, authorization, secrets, sandboxing, and destructive-action approval;
-- schema, type, shape, domain, dependency, version, coverage, and hash validation;
+- checks for silent corruption, leakage, misalignment or invalid scientific output where libraries do not already reject the input;
 - resource ceilings that stop before committing a result;
 - atomic result publication and corruption detection; retain incomplete files separately from committed results;
 - transaction rollback only to prevent publication, while preserving available inputs, partial artifacts, raw outputs, attempt records, config, seeds, and traceback outside the transaction;
@@ -283,21 +283,21 @@ Retain controls that reject or contain failure without manufacturing scientific 
 
 Do not treat availability as safety. A fallback that keeps a service running but changes samples, numerical values, control flow, model capability, or metrics is a scientific semantic change.
 
-Use a fresh run ID/output directory for a subsequent invocation. Never let a failed run enter successful-run aggregation or silently reduce the scheduled denominator. Capture failure evidence with secret redaction and applicable data access controls; a disk-full or logging failure must not replace the original scientific exception. Hard kills may leave a last-known running state; do not infer success or invent a traceback.
+For routine failures preserve existing evidence and propagate the original error. For long, expensive or formal runs that need failure capture, isolate incomplete results and retain relevant diagnostics with secrets redacted. Keep failed runs out of successful aggregation and preserve the scheduled denominator. Never let logging hide the original exception.
 
 ## API, concurrency, and random-stream controls
 
 ### External requests
 
-Default to one application-level outbound attempt per declared sample and serial execution. Pin SDK/transport versions and disable retries at every layer: for example `OpenAI(max_retries=0)`, `Anthropic(max_retries=0)`, Requests adapters, urllib3 policies, HTTPX transport retries, cloud SDK retry configs, decorators, middleware, and any controllable proxy. Missing configuration or `None` is not proof of disabled retry. HTTP 429/5xx, timeouts, connection errors, and invalid responses must propagate; Requests/HTTPX callers must explicitly reject unsuccessful status codes (for example `raise_for_status()`). Do not regenerate output, switch models/providers, repair JSON, or drop samples after failure.
+For ordinary scientific calls disable implicit retries, use the client's native error propagation and reject unsuccessful HTTP responses. Do not switch models, repair output, regenerate or drop samples after failure. For formal verification of attempt counts, inspect the effective client, transport and controllable retry settings. Record version and configuration only when relevant.
 
-For each supported client, test against a deterministic local failing transport/server: 429, 500, timeout/connection failure, and malformed response. Assert exactly one outbound attempt, raised failure, preserved attempt identity, no downstream metric, and no next sample. Log requested/resolved model identity, SDK version, sampling parameters, sample/request ID, raw response or error, and observed attempts, without secrets. Service-side nondeterminism or retries beyond client control remain a stated limitation; client seeds do not prove server reproducibility.
+Only for an explicit client reliability test or a claim depending on verified transport behavior, use the relevant fault cases in [runtime-verification.md](runtime-verification.md). A routine API call needs no injected faults or local server.
 
 Concurrency is not inherently invalid, and `asyncio.gather` preserves result order even though scheduling/completion order can differ. Default to serial. Enable concurrency only when the selected protocol predeclares its worker count, sample-to-stream mapping, dispatch/order constraints, deterministic aggregation, shared-state isolation, and failure propagation. On the first failure stop new submissions, cancel pending work where possible, record already in-flight work, and publish no result from the failed run. Never use `return_exceptions=True` to treat errors as observations. Threads used solely by the progress viewer are outside the scientific request path.
 
 ### Initialization and random streams
 
-Set relevant `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and other backend thread variables in the launcher **before any direct or transitive import** of NumPy/SciPy/Torch. Use protocol-defined values, not a universal value of one. Reject a conflicting inherited environment; `setdefault` alone does not enforce it. For an already initialized notebook/process, restart explicitly with the correct environment instead of claiming late assignments took effect. Verify and record effective thread pools and backend deterministic settings when claim-relevant.
+When a reproducibility claim depends on thread counts, set the protocol's required values before numerical libraries initialize and check the effective settings. Do not add a launcher or change the environment for unrelated work.
 
 Derive branch/replicate/worker RNGs from a recorded root and stable identifiers before execution; never inherit another branch's consumed global RNG. `SeedSequence.spawn()` is suitable with a frozen ordered branch registry and persisted spawn keys. Adding/reordering branches must not remap existing streams; explicit stable spawn keys are an alternative. Do not use Python's process-randomized `hash()` for seed derivation. Isolate bootstrap RNGs from training and data-split RNGs, and give each bootstrap replicate a stable identity. Preserve all relevant Python/NumPy/Torch/device RNG states for source-defined checkpoint restoration.
 
@@ -313,7 +313,7 @@ Default: raise a specific error and stop before result commitment. Only when the
 
 ## Verification design
 
-Select the minimum tests that can falsify each claim-relevant link.
+Use the minimal testing rules in [SKILL.md](../SKILL.md). These examples are options for specific claims or observed failures. They are never a routine pre-run checklist. Prefer evidence from the real run and existing checks. Formal verification should cover the requested claim only.
 
 ### Deterministic and reference tests
 
@@ -322,7 +322,7 @@ Select the minimum tests that can falsify each claim-relevant link.
 - shape, dtype, unit, domain, and reduction assertions;
 - gradient existence, absence, direction, and detach-boundary tests;
 - state-transition and operation-order tests;
-- negative tests for missing inputs and unsupported modes.
+- negative tests only for a required failure behavior or an observed defect that could silently invalidate results.
 
 ### Property and metamorphic tests
 
@@ -392,7 +392,7 @@ When applicable, document data collection and annotation, annotator population a
 
 ## README deliverable contract
 
-Create or update the project-root `README.md` after the implementation and workflow reconciliation. Generate it from the actual source, configuration, commands, and artifacts, not from the initial plan alone. Preserve existing project information that remains correct.
+Update only affected instructions when usage changes. Use this full section only for a formal README deliverable or an explicit request. Preserve correct existing content. Document actual commands and distinguish unverified instructions.
 
 Use the language requested by the user, or otherwise match the existing project documentation.
 
@@ -466,7 +466,7 @@ Before completion, verify:
 
 ## Evidence and reporting templates
 
-Report evidence as coordinates, not a single promoted tier:
+For formal reporting, use only relevant evidence dimensions and templates. For ordinary changes, briefly state what ran and any consequential limitations.
 
 | Axis | Values | Meaning |
 |---|---|---|

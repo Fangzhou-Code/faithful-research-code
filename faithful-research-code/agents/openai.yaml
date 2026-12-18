@@ -1,4 +1,4 @@
 interface:
   display_name: "科研代码忠实生成"
-  short_description: "生成、审计并封装可追溯、可复现且无静默语义回退的科研代码"
-  default_prompt: "Use $faithful-research-code to show the complete planned workflow and actual progress, implement concise method-faithful code with strict fail-fast behavior, preserve failure evidence, and link results to executable checks."
+  short_description: "按研究需求简洁实现和验证代码，遇错即停，按需支持严格复现和审计"
+  default_prompt: "请用 $faithful-research-code 完成当前科研任务，保持实现简洁、遇错即停。需要运行时，短实验直接跑，耗时或昂贵的实验优先用少量真实数据试跑一次，额外检查只针对可能悄悄改变科研结论的问题。"
